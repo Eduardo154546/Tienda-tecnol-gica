@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore - Tienda Tecnológica Oficial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra de Notificación / Toast Flotante -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Navegación Superior -->
+  <header class="header">
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Tech<span class="accent-text">Store</span></span>
+          <span class="brand-tag">MongoDB Atlas Powered</span>
+        </div>
+      </div>
+
+      <!-- Estado de Conexión en Vivo con Atlas -->
+      <div id="mongo-status-pill" class="status-pill status-loading">
+        <span class="status-dot"></span>
+        <span class="status-text">Verificando Atlas...</span>
+      </div>
+
+      <nav class="nav-actions">
+        <button id="btn-view-store" class="nav-btn active" title="Ir a la tienda">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>Tienda</span>
+        </button>
+
+        <button id="btn-view-admin" class="nav-btn" title="Panel Administrativo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Panel Admin</span>
+        </button>
+
+        <!-- Botón Carrito con Contador -->
+        <button id="btn-open-cart" class="cart-btn" aria-label="Abrir carrito de compras">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-label">Carrito</span>
+          <span id="cart-counter" class="cart-badge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner de Diagnóstico de Conexión Atlas (visible solo si hay error de IP o conexión) -->
+  <div id="connection-alert-banner" class="connection-alert-banner" style="display: none;">
+    <div class="alert-container">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-body">
+        <h4 id="alert-title">Conexión a MongoDB Atlas Pendiente</h4>
+        <p id="alert-desc">Tu dirección IP pública actual necesita autorización en tu panel de MongoDB Atlas.</p>
+        <div class="alert-steps">
+          <span class="step-badge">Paso 1: Entra a <a href="https://cloud.mongodb.com" target="_blank" style="color: var(--accent-primary); text-decoration: underline;">cloud.mongodb.com</a></span>
+          <span class="step-badge">Paso 2: Ve a <strong>Network Access</strong></span>
+          <span class="step-badge">Paso 3: Clic en <strong>+ Add IP Address</strong> y elige <strong>Allow Access from Anywhere (0.0.0.0/0)</strong></span>
+          <span class="step-badge">Paso 4: Clic en <strong>Confirm</strong></span>
+        </div>
+      </div>
+      <div class="alert-actions">
+        <button id="btn-reconnect-atlas" class="btn-primary btn-sm">
+          <span>🔄 Reintentar Conexión</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       VISTA 1: TIENDA DE PRODUCTOS (FRONTEND)
+       ========================================== -->
+  <main id="store-view" class="main-content">
+    
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <span class="hero-badge">Tecnología de Próxima Generación</span>
+        <h1 class="hero-title">Innovación Digital al Alcance de tus Manos</h1>
+        <p class="hero-subtitle">
+          Explora los dispositivos más potentes del mercado. Conexión directa y persistente a 
+          <span class="accent-text">MongoDB Atlas</span> para una experiencia en tiempo real.
+        </p>
+      </div>
+
+      <!-- Barra de Filtros y Búsqueda -->
+      <div class="search-filter-card">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="input-search" placeholder="Buscar por celular, laptop, audífonos o accesorios..." autocomplete="off">
+          <button id="btn-clear-search" class="clear-search-btn" title="Limpiar búsqueda" style="display:none;">✕</button>
+        </div>
+
+        <div class="categories-bar" id="categories-container">
+          <button class="cat-pill active" data-category="Todos">Todos</button>
+          <button class="cat-pill" data-category="Celulares">Celulares</button>
+          <button class="cat-pill" data-category="Audífonos">Audífonos</button>
+          <button class="cat-pill" data-category="Accesorios">Accesorios</button>
+          <button class="cat-pill" data-category="Computadoras">Computadoras</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor del Catálogo -->
+    <section class="catalog-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="catalog-title">Catálogo Completo</h2>
+          <p class="section-desc" id="catalog-count">Cargando productos de MongoDB Atlas...</p>
+        </div>
+        <button id="btn-refresh-products" class="btn-secondary btn-sm" title="Recargar desde Atlas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6"></path>
+            <path d="M1 20v-6h6"></path>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Sincronizar</span>
+        </button>
+      </div>
+
+      <!-- Grid de Tarjetas de Productos -->
+      <div id="products-grid" class="products-grid">
+        <!-- Renderizado dinámico desde script.js -->
+      </div>
+
+      <!-- Estado Vacío -->
+      <div id="empty-products" class="empty-state" style="display: none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No se encontraron productos</h3>
+        <p>Intenta con otra búsqueda o selecciona una categoría diferente.</p>
+        <button id="btn-reset-filters" class="btn-primary btn-sm">Ver todos los productos</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       VISTA 2: PANEL DE ADMINISTRACIÓN (BACKOFFICE)
+       ========================================== -->
+  <main id="admin-view" class="main-content" style="display: none;">
+    <div class="admin-header">
+      <div>
+        <h1 class="admin-title">Panel de Administración</h1>
+        <p class="admin-subtitle">Gestión de datos de TechStore en MongoDB Atlas (Base: TiendaTecnologia)</p>
+      </div>
+      <div class="admin-top-actions">
+        <button id="btn-open-create-modal" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Nuevo Producto</span>
+        </button>
+        <button id="btn-seed-catalog" class="btn-secondary" title="Reiniciar catálogo con 12 productos oficiales">
+          <span>🔄 Resetear Catálogo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas del Panel de Administración -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="tab-productos">
+        <span>📦 Productos</span>
+        <span id="badge-total-productos" class="tab-badge">0</span>
+      </button>
+      <button class="admin-tab" data-tab="tab-clientes">
+        <span>👥 Clientes</span>
+        <span id="badge-total-clientes" class="tab-badge">0</span>
+      </button>
+      <button class="admin-tab" data-tab="tab-pedidos">
+        <span>📑 Pedidos</span>
+        <span id="badge-total-pedidos" class="tab-badge">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: PRODUCTOS (CRUD) -->
+    <div id="tab-productos" class="admin-tab-content active">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Inventario de Productos</h3>
+          <span class="table-help">Operaciones CRUD directas sobre la colección <code>productos</code></span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-productos-tbody">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CLIENTES -->
+    <div id="tab-clientes" class="admin-tab-content">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Clientes Registrados</h3>
+          <span class="table-help">Datos recopilados en la colección <code>clientes</code></span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Correo Electrónico</th>
+                <th>Teléfono</th>
+                <th>Dirección / Ciudad</th>
+                <th>Compras</th>
+                <th>Monto Acumulado</th>
+                <th>Última Actividad</th>
+              </tr>
+            </thead>
+            <tbody id="admin-clientes-tbody">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PEDIDOS -->
+    <div id="tab-pedidos" class="admin-tab-content">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Historial de Pedidos Realizados</h3>
+          <span class="table-help">Documentos registrados en la colección <code>pedidos</code></span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Artículos Comprados</th>
+                <th>Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="admin-pedidos-tbody">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================
+       DRAWER LATERAL: CARRITO DE COMPRAS & CHECKOUT
+       ========================================== -->
+  <div id="cart-drawer-overlay" class="drawer-overlay"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <h3>Tu Carrito</h3>
+      </div>
+      <button id="btn-close-cart" class="drawer-close-btn" aria-label="Cerrar carrito">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Lista de Artículos -->
+      <div id="cart-items-list" class="cart-items-list">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <!-- Carrito Vacío -->
+      <div id="cart-empty-message" class="cart-empty-state">
+        <div class="cart-empty-icon">🛒</div>
+        <p>Tu carrito está vacío</p>
+        <span>Agrega productos para comenzar tu compra.</span>
+      </div>
+
+      <!-- Formulario de Datos del Cliente -->
+      <div id="checkout-form-container" class="checkout-form-container" style="display: none;">
+        <h4 class="form-section-title">Datos para el Envío y Facturación</h4>
+        <form id="checkout-form" class="checkout-form">
+          <div class="form-group">
+            <label for="checkout-nombre">Nombre Completo *</label>
+            <input type="text" id="checkout-nombre" placeholder="Ej. Carlos Mendoza" required>
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-email">Correo Electrónico *</label>
+            <input type="email" id="checkout-email" placeholder="carlos@correo.com" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="checkout-telefono">Teléfono *</label>
+              <input type="tel" id="checkout-telefono" placeholder="55 1234 5678" required>
+            </div>
+            <div class="form-group">
+              <label for="checkout-ciudad">Ciudad *</label>
+              <input type="text" id="checkout-ciudad" placeholder="Ciudad de México" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-direccion">Dirección de Entrega *</label>
+            <input type="text" id="checkout-direccion" placeholder="Calle, Número, Colonia, C.P." required>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pie del Carrito con Resumen y Botón de Pago -->
+    <div id="cart-drawer-footer" class="drawer-footer" style="display: none;">
+      <div class="cart-summary">
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">$0.00</span>
+        </div>
+        <div class="summary-line">
+          <span>Envío Express</span>
+          <span class="free-shipping">¡Gratis!</span>
+        </div>
+        <div class="summary-line total-line">
+          <span>Total a Pagar</span>
+          <span id="cart-total" class="accent-text">$0.00</span>
+        </div>
+      </div>
+
+      <button id="btn-submit-order" class="btn-checkout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>Confirmar Pedido y Guardar en Atlas</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       MODAL: CREAR / EDITAR PRODUCTO (ADMIN)
+       ========================================== -->
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="product-modal-title">Registrar Nuevo Producto</h3>
+        <button id="btn-close-product-modal" class="modal-close-btn">✕</button>
+      </div>
+      <form id="product-form" class="modal-form">
+        <input type="hidden" id="prod-id">
+
+        <div class="form-group">
+          <label for="prod-nombre">Nombre del Producto *</label>
+          <input type="text" id="prod-nombre" placeholder="Ej. MacBook Pro 16 M3 Max" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-categoria">Categoría *</label>
+            <select id="prod-categoria" required>
+              <option value="Celulares">Celulares</option>
+              <option value="Audífonos">Audífonos</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Computadoras">Computadoras</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prod-precio">Precio ($ MXN) *</label>
+            <input type="number" id="prod-precio" step="0.01" min="1" placeholder="Ej. 19999" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-stock">Stock / Existencias *</label>
+            <input type="number" id="prod-stock" min="0" step="1" placeholder="Ej. 15" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prod-imagen">URL de la Imagen *</label>
+          <input type="url" id="prod-imagen" placeholder="https://images.unsplash.com/..." required>
+          <span class="input-hint">Tip: Puedes usar una URL directa de imagen de Unsplash o cualquier servidor.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="prod-descripcion">Descripción *</label>
+          <textarea id="prod-descripcion" rows="3" placeholder="Especificaciones técnicas y detalles principales..." required></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-product-modal" class="btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-save-product" class="btn-primary">
+            <span>Guardar en MongoDB Atlas</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: CONFIRMACIÓN DE PEDIDO REALIZADO
+       ========================================== -->
+  <div id="order-success-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm text-center">
+      <div class="success-icon-badge">✓</div>
+      <h2>¡Pedido Registrado con Éxito!</h2>
+      <p class="modal-desc">
+        Tu pedido ha sido guardado permanentemente en MongoDB Atlas dentro de la colección 
+        <code>pedidos</code> y el stock fue actualizado en <code>productos</code>.
+      </p>
+      <div class="order-receipt-box">
+        <div class="receipt-row">
+          <span>Folio de Compra:</span>
+          <strong id="receipt-folio" class="accent-text">TCK-000000</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Cliente:</span>
+          <span id="receipt-cliente">---</span>
+        </div>
+        <div class="receipt-row">
+          <span>Total Pagado:</span>
+          <strong id="receipt-total">$0.00</strong>
+        </div>
+      </div>
+      <button id="btn-close-order-success" class="btn-primary w-100">Entendido</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
